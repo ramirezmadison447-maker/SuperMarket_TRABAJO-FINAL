@@ -1,0 +1,111 @@
+/* Pantalla de Login: mitad verde (hero) + mitad formulario. Frame "A · Login" del Figma. */
+.login-body {
+    margin: 0;
+    font-family: var(--fuente);
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+.login-body *,
+.login-body *::before,
+.login-body *::after {
+    box-sizing: border-box;
+}
+
+.login {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---- Lado verde ---- */
+.login__hero {
+    flex: 1 1 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 64px;
+    background: var(--verde);
+    color: var(--blanco);
+}
+
+.login__logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.login__logo-icono {
+    width: 30px;
+    height: 30px;
+    border-radius: 12px;
+    background: var(--blanco);
+}
+
+.login__logo-nombre {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* margin-top:auto empuja el titulo y el texto hacia abajo (el "Spacer" del Figma) */
+.login__titulo {
+    margin: auto 0 0;
+    max-width: 512px;
+    font-size: 40px;
+    line-height: 48px;
+    font-weight: 700;
+}
+
+.login__texto {
+    margin: 0;
+    max-width: 480px;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--verde-claro);
+}
+
+/* ---- Lado del formulario ---- */
+.login__formulario {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: var(--fondo);
+}
+
+.login__caja {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.login__encabezado h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.login__encabezado p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--texto-suave);
+}
+
+.login__error {
+    padding: 10px 14px;
+    border: 1px solid var(--error-borde);
+    border-radius: 10px;
+    background: var(--error-fondo);
+    color: var(--error-texto);
+    font-size: 13px;
+}
+
+/* En pantallas angostas se oculta el lado verde y queda solo el formulario */
+@media (max-width: 800px) {
+    .login__hero {
+        display: none;
+    }
+}

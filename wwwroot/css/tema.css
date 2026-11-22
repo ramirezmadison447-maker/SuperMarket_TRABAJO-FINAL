@@ -1,0 +1,69 @@
+/* Tema de SuperMarket: colores y piezas reutilizables (tomados del Figma). */
+:root {
+    --verde: #16a34a;
+    --verde-oscuro: #15803d;
+    --verde-claro: #dcfce7;
+    --fondo: #f3faf4;
+    --texto: #14301e;
+    --texto-suave: #5e7a68;
+    --etiqueta: #2c4a39;
+    --borde: #dcebdf;
+    --blanco: #ffffff;
+    --error-fondo: #fef2f2;
+    --error-borde: #fecaca;
+    --error-texto: #b91c1c;
+    --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Campo de formulario: etiqueta arriba, caja blanca abajo */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--etiqueta);
+}
+
+.campo input {
+    height: 44px;
+    padding: 0 14px;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font: 400 14px var(--fuente);
+    color: var(--texto);
+}
+
+.campo input:focus {
+    outline: 2px solid var(--verde);
+    outline-offset: 1px;
+    border-color: var(--verde);
+}
+
+/* Boton principal verde */
+.boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--verde);
+    color: var(--blanco);
+    font: 600 14px var(--fuente);
+    cursor: pointer;
+}
+
+.boton:hover {
+    background: var(--verde-oscuro);
+}
+
+.boton:focus-visible {
+    outline: 2px solid var(--verde-oscuro);
+    outline-offset: 2px;
+}
