@@ -2,7 +2,7 @@ using SuperMarket.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using SuperMarket.Models;
-
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +11,9 @@ builder.Services.AddControllersWithViews();
 
 // Here I'm Building the SQL DataBase and calling my server connection (att: Madison)
 builder.Services.AddDbContext<SuperMarketContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, s => s.LoginPath = "/Cuenta/Login");
 
 var app = builder.Build();
 
@@ -41,6 +44,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
