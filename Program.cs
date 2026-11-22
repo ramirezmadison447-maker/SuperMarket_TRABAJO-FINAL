@@ -1,9 +1,35 @@
+using SuperMarket.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using SuperMarket.Models;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Here I'm Building the SQL DataBase and calling my server connection (att: Madison)
+builder.Services.AddDbContext<SuperMarketContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
 var app = builder.Build();
+
+// Adding my default admin.
+using var scope = app.Services.CreateScope();
+
+var db = scope.ServiceProvider.GetRequiredService<SuperMarketContext>();
+
+var passwordInicial = builder.Configuration["Clave"] ?? throw new Exception("Coloca la contrasena correcta");
+
+var hasher = new PasswordHasher<Usuarios>();
+
+if (!db.Usuario.Any())
+{
+    var adminUser = new Usuarios { NombreUsuario = "Madison", Rol = "Admin" };
+    adminUser.PasswordHash = hasher.HashPassword(adminUser, passwordInicial);
+    db.Usuario.Add(adminUser);
+    db.SaveChanges();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -27,3 +53,5 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+
