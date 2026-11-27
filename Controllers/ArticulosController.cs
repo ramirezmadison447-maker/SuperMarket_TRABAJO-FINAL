@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SuperMarket.Data;
+using SuperMarket.Models;
 
 namespace SuperMarket.Controllers
 {
@@ -19,13 +20,25 @@ namespace SuperMarket.Controllers
         {
 
             var lista = _db.Articulos
-                .OrderBy(c => c.Id)
-                .Include(c => c.Categoria)
+                .OrderBy(a => a.Id)
+                .Include(a => a.Categoria)
                 .ToList();
 
             ViewBag.TotalCategorias = _db.Categorias.Count();
 
             return View(lista);
+
+            
+        }
+
+        [HttpGet]
+        public IActionResult Crear()
+        {
+             var nueva =_db.Categorias.OrderBy(c => c.Nombre).ToList();
+
+            ViewBag.Categorias = nueva;
+
+            return View();
         }
 
     }
