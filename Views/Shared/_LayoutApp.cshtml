@@ -2,6 +2,8 @@
     // Pagina de la aplicacion (ya con sesion iniciada): barra lateral + contenido.
     // Las vistas que lo usan ponen:  Layout = "_LayoutApp";
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var enCrear = controlador == "Articulos" && accion == "Crear";
     var nombre = User.Identity?.Name ?? "";
     var iniciales = nombre.Length >= 2 ? nombre.Substring(0, 2).ToUpper() : nombre.ToUpper();
     var rol = User.IsInRole("Admin") ? "Administrador" : "Cajero";
@@ -27,12 +29,15 @@
         </div>
 
         <nav class="barra__menu" aria-label="Principal">
-            <a class="menu__item @(controlador == "Articulos" ? "menu__item--activo" : "")"
+            <a class="menu__item @(controlador == "Articulos" && !enCrear ? "menu__item--activo" : "")"
                asp-controller="Articulos" asp-action="Index">
                 <span class="menu__icono"></span>Inventario
             </a>
+            <a class="menu__item @(enCrear ? "menu__item--activo" : "")"
+               asp-controller="Articulos" asp-action="Crear">
+                <span class="menu__icono"></span>Nuevo artículo
+            </a>
             @* Estas pantallas todavia no existen: se muestran apagadas, sin enlace. *@
-            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Nuevo artículo</span>
             <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Reportes</span>
             <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Usuarios</span>
         </nav>

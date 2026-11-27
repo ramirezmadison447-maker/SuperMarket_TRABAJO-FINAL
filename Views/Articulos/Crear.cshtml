@@ -1,0 +1,81 @@
+@model Articulo
+@{
+    Layout = "_LayoutApp";
+    ViewData["Title"] = "Nuevo artículo";
+
+    // Lo que llega del controlador:
+    //   ViewBag.Categorias -> lista de categorias para el desplegable
+    //   Model              -> null la primera vez (formulario vacio); con datos si el POST vuelve a mostrar la vista
+    // El POST (de Madison) puede enviar un mensaje con ViewBag.Error.
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new List<Categoria>();
+    var error = ViewBag.Error as string;
+    var fecha = (Model != null && Model.FechaIngreso != default)
+        ? Model.FechaIngreso
+        : DateOnly.FromDateTime(DateTime.Today);
+}
+
+<header class="encabezado">
+    <div>
+        <h1 class="encabezado__titulo">Nuevo artículo</h1>
+        <p class="encabezado__subtitulo">Registra un artículo en el inventario</p>
+    </div>
+</header>
+
+<form class="formulario" method="post" asp-controller="Articulos" asp-action="Crear">
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="aviso aviso--error" role="alert">@error</div>
+    }
+
+    <div class="fila">
+        <div class="campo">
+            <label for="id-automatico">ID</label>
+            <input id="id-automatico" type="text" value="Automático" disabled />
+        </div>
+        <div class="campo">
+            <label for="Nombre">Nombre del artículo</label>
+            <input id="Nombre" name="Nombre" type="text" maxlength="100" required
+                   placeholder="Ej. Arroz Selecto 5 lb" value="@(Model?.Nombre)" />
+        </div>
+    </div>
+
+    <div class="fila">
+        <div class="campo">
+            <label for="CategoriaId">Categoría</label>
+            <select id="CategoriaId" name="CategoriaId" required>
+                <option value="">Seleccionar categoría</option>
+                @foreach (var c in categorias)
+                {
+                    <option value="@c.Id" selected="@(Model?.CategoriaId == c.Id)">@c.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="campo">
+            <label for="Stock">Stock inicial</label>
+            <input id="Stock" name="Stock" type="number" min="0" step="1" required
+                   placeholder="Ej. 50" value="@(Model?.Stock)" />
+        </div>
+    </div>
+
+    <div class="fila">
+        <div class="campo">
+            <label for="Precio">Precio (RD$)</label>
+            <input id="Precio" name="Precio" type="number" min="0" step="0.01" required
+                   placeholder="Ej. 210.00" value="@(Model?.Precio)" />
+        </div>
+        <div class="campo">
+            <label for="FechaIngreso">Fecha de ingreso</label>
+            <input id="FechaIngreso" name="FechaIngreso" type="date" required
+                   value="@fecha.ToString("yyyy-MM-dd")" />
+        </div>
+    </div>
+
+    <div class="aviso">
+        El stock no puede ser negativo. Se marcará "Stock bajo" si queda en menos de @ReglasInventario.StockBajo.
+    </div>
+
+    <div class="acciones">
+        <button type="submit" class="boton boton--auto">Guardar artículo</button>
+        <a class="boton boton--auto boton--claro" asp-controller="Articulos" asp-action="Index">Cancelar</a>
+    </div>
+</form>

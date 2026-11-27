@@ -17,8 +17,7 @@
         <h1 class="encabezado__titulo">Artículos</h1>
         <p class="encabezado__subtitulo">@total artículos en inventario</p>
     </div>
-    @* Se activa cuando exista la pantalla "Nuevo artículo". *@
-    <span class="boton boton--auto boton--apagado">+ Nuevo artículo</span>
+    <a class="boton boton--auto" asp-controller="Articulos" asp-action="Crear">+ Nuevo artículo</a>
 </header>
 
 <section class="resumen" aria-label="Resumen">
