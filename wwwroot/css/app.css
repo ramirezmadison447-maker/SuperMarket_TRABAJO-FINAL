@@ -1,0 +1,252 @@
+/* Pantallas de la aplicacion (con sesion iniciada): barra lateral + contenido. Medidas del Figma. */
+:root {
+    --rojo: #b91c1c;
+    --rojo-claro: #fee2e2;
+}
+
+* { box-sizing: border-box; }
+
+body.app {
+    margin: 0;
+    display: flex;
+    min-height: 100vh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--fuente);
+}
+
+/* ---------- Barra lateral (240px) ---------- */
+.barra {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 240px;
+    width: 240px;
+    height: 100vh;
+    padding: 28px 20px;
+    background: var(--blanco);
+    border-right: 1px solid var(--borde);
+}
+
+.barra__logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.barra__marca {
+    width: 30px;
+    height: 30px;
+    border-radius: 12px;
+    background: var(--verde);
+}
+
+.barra__nombre {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.barra__menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--texto-suave);
+    text-decoration: none;
+}
+
+.menu__icono {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--borde);
+}
+
+a.menu__item:hover { background: var(--fondo); }
+
+.menu__item--activo,
+a.menu__item--activo:hover {
+    background: var(--verde);
+    color: var(--blanco);
+    font-weight: 600;
+}
+
+.menu__item--activo .menu__icono { background: var(--blanco); }
+
+.menu__item--pronto { cursor: default; }
+
+.barra__usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.usuario__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--verde-claro);
+    color: var(--verde);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.usuario__datos { display: flex; flex-direction: column; }
+.usuario__nombre { font-size: 14px; color: var(--texto); }
+.usuario__salir { font-size: 12px; color: var(--texto-suave); }
+
+/* ---------- Contenido ---------- */
+.contenido {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px 40px;
+}
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.encabezado__titulo { margin: 0 0 4px; font-size: 26px; font-weight: 700; }
+.encabezado__subtitulo { margin: 0; font-size: 14px; color: var(--texto-suave); }
+
+.boton--auto {
+    width: auto;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.boton--apagado {
+    opacity: .55;
+    cursor: default;
+}
+
+.boton--apagado:hover { background: var(--verde); }
+
+/* ---------- Tarjetas de resumen ---------- */
+.resumen {
+    display: flex;
+    gap: 16px;
+}
+
+.tarjeta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    background: var(--verde-claro);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+}
+
+.tarjeta__etiqueta { font-size: 13px; color: var(--texto-suave); }
+.tarjeta__numero { font-size: 30px; font-weight: 700; line-height: 1.2; }
+
+/* "Con stock bajo": roja cuando hay alertas (como en el Figma); normal cuando es 0. */
+.tarjeta--alerta {
+    background: var(--blanco);
+    border-color: var(--rojo);
+}
+
+.tarjeta--alerta .tarjeta__numero { color: var(--rojo); }
+
+/* ---------- Tabla ---------- */
+.tabla-caja {
+    overflow-x: auto;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+}
+
+.tabla {
+    width: 100%;
+    min-width: 720px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+    padding: 0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabla th:first-child, .tabla td:first-child { padding-left: 20px; }
+.tabla th:last-child,  .tabla td:last-child  { padding-right: 20px; }
+
+.tabla thead tr { height: 44px; background: var(--fondo); }
+
+.tabla th {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.tabla tbody tr { height: 54px; border-top: 1px solid var(--borde); }
+.tabla td { font-size: 14px; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.celda--id,
+.celda--fecha { color: var(--texto-suave); }
+.celda--nombre { font-weight: 600; }
+.celda--bajo { color: var(--rojo); }
+
+.tabla__vacia { text-align: center !important; color: var(--texto-suave); padding: 0 20px !important; }
+
+/* ---------- Etiqueta de estado ---------- */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge--disponible { background: var(--verde-claro); color: var(--verde-oscuro); }
+.badge--bajo { background: var(--rojo-claro); color: var(--rojo); }
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 900px) {
+    body.app { flex-direction: column; }
+
+    .barra {
+        position: static;
+        flex: none;
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .barra__logo { margin-bottom: 8px; }
+    .barra__usuario { margin-top: 12px; }
+    .contenido { padding: 24px 16px; }
+    .resumen { flex-direction: column; }
+}

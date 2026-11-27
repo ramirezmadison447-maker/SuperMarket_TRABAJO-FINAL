@@ -1,0 +1,54 @@
+@{
+    // Pagina de la aplicacion (ya con sesion iniciada): barra lateral + contenido.
+    // Las vistas que lo usan ponen:  Layout = "_LayoutApp";
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var nombre = User.Identity?.Name ?? "";
+    var iniciales = nombre.Length >= 2 ? nombre.Substring(0, 2).ToUpper() : nombre.ToUpper();
+    var rol = User.IsInRole("Admin") ? "Administrador" : "Cajero";
+    var titulo = ViewData["Title"] as string ?? "SuperMarket";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@titulo · SuperMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app">
+    <aside class="barra">
+        <div class="barra__logo">
+            <span class="barra__marca"></span>
+            <span class="barra__nombre">SuperMarket</span>
+        </div>
+
+        <nav class="barra__menu" aria-label="Principal">
+            <a class="menu__item @(controlador == "Articulos" ? "menu__item--activo" : "")"
+               asp-controller="Articulos" asp-action="Index">
+                <span class="menu__icono"></span>Inventario
+            </a>
+            @* Estas pantallas todavia no existen: se muestran apagadas, sin enlace. *@
+            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Nuevo artículo</span>
+            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Reportes</span>
+            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Usuarios</span>
+        </nav>
+
+        <div class="barra__usuario">
+            <span class="usuario__avatar">@iniciales</span>
+            <span class="usuario__datos">
+                <span class="usuario__nombre">@rol</span>
+                @* "Cerrar sesión" se convierte en enlace cuando exista el Logout. *@
+                <span class="usuario__salir">Cerrar sesión</span>
+            </span>
+        </div>
+    </aside>
+
+    <main class="contenido">
+        @RenderBody()
+    </main>
+</body>
+</html>
