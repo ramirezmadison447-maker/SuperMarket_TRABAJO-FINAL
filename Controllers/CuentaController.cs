@@ -55,8 +55,11 @@ namespace SuperMarket.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identidad));
 
+            if(user.Rol == "Admin")
+            { 
+             return RedirectToAction("Index", "Articulos");
+            }
             return RedirectToAction("Index", "Home");
-
         }
 
         [HttpPost]
