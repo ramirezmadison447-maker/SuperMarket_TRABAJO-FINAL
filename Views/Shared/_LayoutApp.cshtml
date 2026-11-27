@@ -39,11 +39,13 @@
 
         <div class="barra__usuario">
             <span class="usuario__avatar">@iniciales</span>
-            <span class="usuario__datos">
+            <div class="usuario__datos">
                 <span class="usuario__nombre">@rol</span>
-                @* "Cerrar sesión" se convierte en enlace cuando exista el Logout. *@
-                <span class="usuario__salir">Cerrar sesión</span>
-            </span>
+                @* POST + token anti-falsificacion: llama a CuentaController.Logout *@
+                <form method="post" asp-controller="Cuenta" asp-action="Logout">
+                    <button type="submit" class="usuario__salir">Cerrar sesión</button>
+                </form>
+            </div>
         </div>
     </aside>
 
