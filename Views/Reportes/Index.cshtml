@@ -1,0 +1,98 @@
+@{
+    Layout = "_LayoutApp";
+    ViewData["Title"] = "Reportes";
+
+    // Lo que llega del controlador (ReportesController.Index):
+    //   ViewBag.StockBajo    -> List<Articulo>        articulos con Stock < ReglasInventario.StockBajo (con Include de Categoria)
+    //   ViewBag.PorCategoria -> List<CategoriaTotal>  nombre de categoria + total de articulos (de mayor a menor)
+    //   ViewBag.Categorias   -> List<Categoria>       para el desplegable del filtro
+    //   ViewBag.CategoriaId  -> int?                  categoria elegida en el filtro (opcional)
+    //   ViewBag.Desde        -> DateOnly?             fecha elegida en el filtro (opcional)
+    var stockBajo = ViewBag.StockBajo as List<Articulo> ?? new List<Articulo>();
+    var porCategoria = ViewBag.PorCategoria as List<CategoriaTotal> ?? new List<CategoriaTotal>();
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new List<Categoria>();
+    var categoriaSel = ViewBag.CategoriaId as int?;
+    var desdeSel = ViewBag.Desde as DateOnly?;
+    var maximo = porCategoria.Count > 0 ? porCategoria.Max(c => c.Total) : 1;
+}
+
+<header class="encabezado">
+    <div>
+        <h1 class="encabezado__titulo">Reportes</h1>
+        <p class="encabezado__subtitulo">Consulta el estado del inventario</p>
+    </div>
+    @* Se activa cuando exista la exportacion a PDF. *@
+    <span class="boton boton--auto boton--claro boton--apagado">Exportar a PDF</span>
+</header>
+
+<form class="filtros" method="get" asp-controller="Reportes" asp-action="Index">
+    <div class="campo filtros__campo">
+        <label for="categoriaId">Categoría</label>
+        <select id="categoriaId" name="categoriaId">
+            <option value="">Todas</option>
+            @foreach (var c in categorias)
+            {
+                <option value="@c.Id" selected="@(categoriaSel == c.Id)">@c.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="campo filtros__campo">
+        <label for="desde">Ingresados desde</label>
+        <input id="desde" name="desde" type="date" value="@(desdeSel?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <button type="submit" class="boton boton--auto">Generar reporte</button>
+</form>
+
+<div class="reportes">
+    <section class="panel panel--ancho">
+        <h2 class="panel__titulo">Artículos con stock bajo</h2>
+        <table class="tabla tabla--simple">
+            <colgroup>
+                <col />
+                <col style="width:130px" />
+                <col style="width:80px" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>Artículo</th>
+                    <th>Categoría</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in stockBajo)
+                {
+                    <tr>
+                        <td class="celda--nombre">@a.Nombre</td>
+                        <td>@(a.Categoria?.Nombre)</td>
+                        <td class="celda--bajo">@a.Stock</td>
+                    </tr>
+                }
+                @if (stockBajo.Count == 0)
+                {
+                    <tr><td colspan="3" class="tabla__vacia">No hay artículos con stock bajo (menos de @ReglasInventario.StockBajo).</td></tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel panel--lateral">
+        <h2 class="panel__titulo">Artículos por categoría</h2>
+        <div class="barras">
+            @foreach (var c in porCategoria)
+            {
+                <div class="barra-fila">
+                    <span class="barra-fila__etiqueta">@c.Categoria</span>
+                    <span class="barra-fila__pista">
+                        <span class="barra-fila__relleno" style="width:@((c.Total * 100 / maximo).ToString())%"></span>
+                    </span>
+                    <span class="barra-fila__total">@c.Total</span>
+                </div>
+            }
+            @if (porCategoria.Count == 0)
+            {
+                <p class="tabla__vacia">No hay artículos para mostrar.</p>
+            }
+        </div>
+    </section>
+</div>

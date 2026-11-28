@@ -37,8 +37,11 @@
                asp-controller="Articulos" asp-action="Crear">
                 <span class="menu__icono"></span>Nuevo artículo
             </a>
-            @* Estas pantallas todavia no existen: se muestran apagadas, sin enlace. *@
-            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Reportes</span>
+            <a class="menu__item @(controlador == "Reportes" ? "menu__item--activo" : "")"
+               asp-controller="Reportes" asp-action="Index">
+                <span class="menu__icono"></span>Reportes
+            </a>
+            @* Esta pantalla todavia no existe: se muestra apagada, sin enlace. *@
             <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Usuarios</span>
         </nav>
 
