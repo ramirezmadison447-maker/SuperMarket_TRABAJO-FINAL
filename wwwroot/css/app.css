@@ -196,7 +196,7 @@ a.menu__item--activo:hover {
 
 .tabla {
     width: 100%;
-    min-width: 720px;
+    min-width: 860px;
     table-layout: fixed;
     border-collapse: collapse;
 }
