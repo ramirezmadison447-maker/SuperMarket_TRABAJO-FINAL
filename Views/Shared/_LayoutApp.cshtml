@@ -55,8 +55,10 @@
             }
             else
             {
-                @* El Cajero solo ve "Ventas". Esa pantalla todavia no existe: se muestra apagada, sin enlace. *@
-                <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Ventas</span>
+                @* El Cajero solo ve "Ventas". *@
+                <a class="menu__item menu__item--activo" asp-controller="Ventas" asp-action="Index">
+                    <span class="menu__icono"></span>Ventas
+                </a>
             }
         </nav>
 

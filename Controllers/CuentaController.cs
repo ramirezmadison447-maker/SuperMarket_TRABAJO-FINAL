@@ -59,7 +59,7 @@ namespace SuperMarket.Controllers
             { 
              return RedirectToAction("Index", "Articulos");
             }
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Ventas");
         }
 
         [HttpPost]

@@ -1,0 +1,145 @@
+@model List<Articulo>
+@{
+    Layout = "_LayoutApp";
+    ViewData["Title"] = "Ventas";
+
+    // Lo que llega del controlador (Madison):
+    //   Model                  -> List<Articulo> con Include(Categoria): los articulos del inventario
+    //   ViewBag.Categorias     -> List<Categoria> (para los botones de filtro)
+    //   ViewBag.ProximaFactura -> (opcional) int con el numero de la proxima factura
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new List<Categoria>();
+    var proxima = ViewBag.ProximaFactura as int?;
+    var es = new System.Globalization.CultureInfo("es-DO");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var hoy = DateTime.Today.ToString("dddd, d 'de' MMMM 'de' yyyy", es);
+    hoy = char.ToUpper(hoy[0]) + hoy.Substring(1);
+}
+
+<link rel="stylesheet" href="~/css/ventas.css" asp-append-version="true" />
+
+<header class="encabezado">
+    <div>
+        <h1 class="encabezado__titulo">Ventas</h1>
+        <p class="encabezado__subtitulo">Selecciona los artículos del inventario para facturar</p>
+    </div>
+    <span class="ventas__fecha">@hoy</span>
+</header>
+
+@* Token anti-falsificacion: el JavaScript lo envia en la cabecera al facturar. *@
+<form id="token-form">@Html.AntiForgeryToken()</form>
+
+<div class="ventas" id="ventas"
+     data-facturar-url="@Url.Action("Facturar", "Ventas")"
+     data-factura-url="@Url.Action("Factura", "Ventas")">
+
+    <section class="ventas__catalogo" aria-label="Artículos">
+        <input id="buscar" class="ventas__buscar" type="search" autocomplete="off"
+               placeholder="Buscar artículo por nombre o ID" />
+
+        <div class="chips" id="chips" role="group" aria-label="Categorías">
+            <button type="button" class="chip chip--activo" data-categoria="">Todas</button>
+            @foreach (var c in categorias)
+            {
+                <button type="button" class="chip" data-categoria="@c.Id">@c.Nombre</button>
+            }
+        </div>
+
+        <div class="productos" id="productos">
+            @foreach (var a in Model)
+            {
+                var bajo = a.Stock < ReglasInventario.StockBajo;
+                <article class="producto"
+                         data-id="@a.Id"
+                         data-codigo="@a.Id.ToString("D4")"
+                         data-nombre="@a.Nombre"
+                         data-precio="@a.Precio.ToString("0.00", inv)"
+                         data-stock="@a.Stock"
+                         data-categoria="@a.CategoriaId">
+                    <h3 class="producto__nombre">@a.Nombre</h3>
+                    <p class="producto__categoria">@(a.Categoria?.Nombre)</p>
+                    <div class="producto__fila">
+                        <span class="producto__precio">RD$ @a.Precio.ToString("N2", es)</span>
+                        <span class="stock @(bajo ? "stock--bajo" : "stock--ok")">Stock: @a.Stock</span>
+                    </div>
+                    <button type="button" class="producto__agregar">+ Agregar</button>
+                </article>
+            }
+        </div>
+        <p class="ventas__vacio" id="sin-resultados" hidden>No hay artículos que coincidan con la búsqueda.</p>
+
+        <section class="pago" aria-label="Método de pago">
+            <div class="pago__encabezado">
+                <h2>Método de pago</h2>
+                <span>Elígelo antes de facturar</span>
+            </div>
+
+            <div class="pago__opciones">
+                <label class="pago__opcion pago__opcion--activa">
+                    <input type="radio" name="metodo" value="Efectivo" checked />
+                    <span class="pago__radio"></span>
+                    <span class="pago__texto">
+                        <strong>Efectivo</strong>
+                        <small>Ingresa el monto recibido</small>
+                    </span>
+                </label>
+                <label class="pago__opcion">
+                    <input type="radio" name="metodo" value="Tarjeta" />
+                    <span class="pago__radio"></span>
+                    <span class="pago__texto">
+                        <strong>Tarjeta de crédito</strong>
+                        <small>Se cobra comisión del 3%</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="pago__detalle" id="bloque-efectivo">
+                <div class="campo">
+                    <label for="recibido">Monto recibido</label>
+                    <input id="recibido" type="number" min="0" step="0.01" inputmode="decimal" placeholder="RD$ 0.00" />
+                </div>
+                <div class="caja caja--verde">
+                    <span class="caja__etiqueta">Devuelta al cliente</span>
+                    <span class="caja__valor" id="devuelta">RD$ 0.00</span>
+                </div>
+            </div>
+
+            <div class="pago__detalle" id="bloque-tarjeta" hidden>
+                <div class="caja caja--ambar">
+                    <span class="caja__etiqueta">Comisión por tarjeta (3%)</span>
+                    <span class="caja__valor" id="caja-comision">RD$ 0.00</span>
+                </div>
+                <div class="caja caja--verde">
+                    <span class="caja__etiqueta">Total a cobrar</span>
+                    <span class="caja__valor" id="caja-total">RD$ 0.00</span>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <aside class="factura" aria-label="Factura actual">
+        <div class="factura__encabezado">
+            <h2>Factura actual</h2>
+            @if (proxima != null)
+            {
+                <span class="factura__numero">Nº @proxima.Value.ToString("D4")</span>
+            }
+        </div>
+
+        <ul class="factura__lineas" id="lineas"></ul>
+        <p class="factura__vacio" id="vacio">Agrega artículos para empezar la factura.</p>
+
+        <dl class="factura__totales">
+            <div><dt>Subtotal</dt><dd id="t-subtotal">RD$ 0.00</dd></div>
+            <div><dt>ITBIS (18%)</dt><dd id="t-itbis">RD$ 0.00</dd></div>
+            <div id="fila-comision" hidden><dt>Comisión tarjeta (3%)</dt><dd id="t-comision">RD$ 0.00</dd></div>
+            <div class="factura__total"><dt>Total</dt><dd id="t-total">RD$ 0.00</dd></div>
+        </dl>
+
+        <div class="aviso aviso--error" id="aviso" role="alert" hidden></div>
+
+        <button type="button" class="boton" id="btn-facturar" disabled>Facturar</button>
+        <button type="button" class="boton boton--claro" id="btn-cancelar">Cancelar venta</button>
+    </aside>
+</div>
+
+<script src="~/js/ventas.js" asp-append-version="true" defer></script>
