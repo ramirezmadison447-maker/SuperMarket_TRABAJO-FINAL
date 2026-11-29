@@ -21,9 +21,16 @@
         <h1 class="encabezado__titulo">Reportes</h1>
         <p class="encabezado__subtitulo">Consulta el estado del inventario</p>
     </div>
-    @* Se activa cuando exista la exportacion a PDF. *@
-    <span class="boton boton--auto boton--claro boton--apagado">Exportar a PDF</span>
+    @* Abre el dialogo de impresion del navegador: en "Destino" se elige "Guardar como PDF". *@
+    <button type="button" class="boton boton--auto boton--claro" id="btn-exportar" data-archivo="Reporte-Inventario">Exportar a PDF</button>
 </header>
+
+@* Solo se ve al imprimir / guardar como PDF: deja constancia de cuando se genero y con que filtros. *@
+<p class="solo-impresion">
+    Reporte de inventario · Generado: @DateTime.Now.ToString("dd/MM/yyyy HH:mm") ·
+    Categoría: @(categoriaSel == null ? "Todas" : (categorias.FirstOrDefault(c => c.Id == categoriaSel)?.Nombre ?? "Todas")) ·
+    Ingresados desde: @(desdeSel?.ToString("dd/MM/yyyy") ?? "Sin filtro")
+</p>
 
 <form class="filtros" method="get" asp-controller="Reportes" asp-action="Index">
     <div class="campo filtros__campo">
@@ -96,3 +103,5 @@
         </div>
     </section>
 </div>
+
+<script src="~/js/reportes.js" asp-append-version="true"></script>
