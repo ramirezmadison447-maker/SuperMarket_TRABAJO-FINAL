@@ -22,4 +22,13 @@
     </None>
   </ItemGroup>
 
+
+  <!-- Excluye la carpeta de documentación del proceso de build para que no interfiera
+       con la compilación ni se copie al publicar la aplicación -->
+  <ItemGroup>
+    <Content Remove="analisis de requisitos\**" />
+    <None Remove="analisis de requisitos\**" />
+    <Compile Remove="analisis de requisitos\**" />
+  </ItemGroup>
+
 </Project>
