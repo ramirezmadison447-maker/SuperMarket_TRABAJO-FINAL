@@ -1,0 +1,111 @@
+@model Venta
+@{
+    // Pagina de la factura (solo lectura). Layout propio: no usa la barra lateral.
+    //   Model -> Venta con Include(Detalles) y ThenInclude(Articulo) (lo arma el controlador de Madison)
+    Layout = null;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string Dinero(decimal v) => v.ToString("N2", inv);
+    string[] meses = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" };
+    var f = Model.Fecha;
+    var fecha = f.Day.ToString("00") + " " + meses[f.Month - 1] + " " + f.Year + " · " + f.ToString("HH:mm");
+    var numero = Model.Id.ToString("D4");
+    var esTarjeta = Model.MetodoDePago == "Tarjeta";
+    var metodo = esTarjeta ? "Tarjeta de crédito" : Model.MetodoDePago;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Factura-@numero · SuperMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/factura.css" asp-append-version="true" />
+</head>
+<body class="factura-pagina" data-archivo="Factura-@numero">
+
+    <header class="visor">
+        <div class="visor__archivo">
+            <span class="visor__icono"></span>
+            <span>Factura-@(numero).pdf</span>
+        </div>
+        <div class="visor__acciones">
+            <button type="button" class="visor__boton" id="btn-descargar">Descargar</button>
+            <button type="button" class="visor__boton" id="btn-imprimir">Imprimir</button>
+            <a class="visor__boton visor__boton--verde" asp-controller="Ventas" asp-action="Index">Nueva venta</a>
+        </div>
+    </header>
+
+    <main class="hoja-fondo">
+        <article class="hoja" id="factura">
+
+            <div class="hoja__encabezado">
+                <div class="hoja__marca">
+                    <span class="hoja__logo"></span>
+                    <div>
+                        <div class="hoja__nombre">SuperMarket</div>
+                        <div class="hoja__direccion">Santo Domingo, República Dominicana</div>
+                    </div>
+                </div>
+                <div class="hoja__titulo">
+                    <div class="hoja__factura">FACTURA</div>
+                    <div class="hoja__numero">Nº @numero</div>
+                </div>
+            </div>
+
+            <div class="hoja__linea"></div>
+
+            <div class="hoja__datos">
+                <span>Fecha: @fecha</span>
+                <span>Cajero: @Model.Cajero</span>
+            </div>
+
+            <table class="detalle">
+                <thead>
+                    <tr>
+                        <th class="detalle__cant">Cant.</th>
+                        <th>Artículo</th>
+                        <th class="detalle__num">Precio</th>
+                        <th class="detalle__num">Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Detalles.OrderBy(x => x.Id))
+                    {
+                        <tr>
+                            <td class="detalle__cant">@d.Cantidad</td>
+                            <td>@(d.Articulo?.Nombre ?? "Artículo " + d.ArticuloId)</td>
+                            <td class="detalle__num">@Dinero(d.PrecioUnitario)</td>
+                            <td class="detalle__num detalle__importe">@Dinero(d.Importe)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="hoja__linea hoja__linea--abajo"></div>
+
+            <dl class="totales">
+                <div class="totales__fila"><dt>Subtotal</dt><dd>RD$ @Dinero(Model.SubTotal)</dd></div>
+                <div class="totales__fila"><dt>ITBIS (18%)</dt><dd>RD$ @Dinero(Model.Itbis)</dd></div>
+                @if (esTarjeta)
+                {
+                    <div class="totales__fila"><dt>Comisión tarjeta (3%)</dt><dd>RD$ @Dinero(Model.Comision)</dd></div>
+                }
+                <div class="totales__fila totales__fila--total"><dt>Total</dt><dd>RD$ @Dinero(Model.Total)</dd></div>
+                <div class="totales__fila"><dt>Método de pago</dt><dd>@metodo</dd></div>
+                @if (!esTarjeta)
+                {
+                    <div class="totales__fila"><dt>Recibido</dt><dd>RD$ @Dinero(Model.MontoRecibido ?? 0)</dd></div>
+                    <div class="totales__fila"><dt>Devuelta</dt><dd>RD$ @Dinero(Model.Devuelta ?? 0)</dd></div>
+                }
+            </dl>
+
+            <p class="hoja__gracias">¡Gracias por su compra!</p>
+        </article>
+    </main>
+
+    <script src="~/js/factura.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -123,6 +123,16 @@ namespace SuperMarket.Controllers
             return Json(new { ok = true, ventaId = venta.Id });
         }
 
+        [HttpGet]
+        public IActionResult Factura(int id)
+        {
+            var venta = _db.Ventas
+                .Include(a => a.Detalles)
+                .ThenInclude(d => d.Articulo)
+                .FirstOrDefault(p => p.Id == id);
 
+            if (venta == null) return NotFound();
+            return View(venta);
+        }
     }
 }
