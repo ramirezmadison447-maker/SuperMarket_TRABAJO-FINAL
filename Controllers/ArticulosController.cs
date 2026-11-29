@@ -6,7 +6,7 @@ using SuperMarket.Models;
 
 namespace SuperMarket.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ArticulosController : Controller
     {
         private readonly SuperMarketContext _db;

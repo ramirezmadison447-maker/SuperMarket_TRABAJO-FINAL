@@ -13,7 +13,12 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<SuperMarketContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, s => s.LoginPath = "/Cuenta/Login");
+    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, s =>
+       {
+           s.LoginPath = "/Cuenta/Login";
+           s.AccessDeniedPath = "/Cuenta/AccesoDenegado";
+    
+       });
 
 var app = builder.Build();
 

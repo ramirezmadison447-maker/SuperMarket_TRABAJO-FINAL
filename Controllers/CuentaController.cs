@@ -73,6 +73,11 @@ namespace SuperMarket.Controllers
             return RedirectToAction("Login");
         }
 
-        
+        [HttpGet]
+        public IActionResult AccesoDenegado()
+        {
+            return View();
+        }
+
     }
 }

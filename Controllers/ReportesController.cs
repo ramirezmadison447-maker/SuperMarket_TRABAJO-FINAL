@@ -10,7 +10,7 @@ namespace SuperMarket.Controllers
     
 
     
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ReportesController : Controller
     {
 
