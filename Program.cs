@@ -27,12 +27,11 @@ using var scope = app.Services.CreateScope();
 
 var db = scope.ServiceProvider.GetRequiredService<SuperMarketContext>();
 
-var passwordInicial = builder.Configuration["Clave"] ?? throw new Exception("Coloca la contrasena correcta");
-
 var hasher = new PasswordHasher<Usuarios>();
 
 if (!db.Usuario.Any())
 {
+    var passwordInicial = builder.Configuration["Clave"] ?? throw new Exception("Coloca la contrasena correcta");
     var adminUser = new Usuarios { NombreUsuario = "Madison", Rol = "Admin" };
     adminUser.PasswordHash = hasher.HashPassword(adminUser, passwordInicial);
     db.Usuario.Add(adminUser);

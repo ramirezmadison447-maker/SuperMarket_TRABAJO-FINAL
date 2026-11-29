@@ -32,7 +32,8 @@ namespace SuperMarket.Controllers
 
             if (user == null)
             {
-                return Content("Usuario o clave incorrecta");
+                ViewData["Error"] = "Usuario o clave incorrecta";
+                return View();
             }
        
 
@@ -41,7 +42,8 @@ namespace SuperMarket.Controllers
 
             if (resultado == PasswordVerificationResult.Failed)
             {
-                return Content("Usuario o clave incorrecta");
+                ViewData["Error"] = "Usuario o clave incorrecta";
+                return View();
             }
 
             var claims = new List<Claim>
