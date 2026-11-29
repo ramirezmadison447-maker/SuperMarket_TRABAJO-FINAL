@@ -34,5 +34,7 @@ namespace SuperMarket.Models
         [Precision(18, 2)]
         public decimal? Devuelta { get; set; }
 
+       
+
     }
 }
