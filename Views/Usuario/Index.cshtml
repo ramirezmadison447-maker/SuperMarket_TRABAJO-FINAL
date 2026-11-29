@@ -1,0 +1,49 @@
+@model List<Usuarios>
+@{
+    Layout = "_LayoutApp";
+    ViewData["Title"] = "Usuarios";
+
+    // Model -> lista de usuarios (View(lista)). Nunca se muestra el PasswordHash.
+    var total = Model.Count;
+}
+
+<header class="encabezado">
+    <div>
+        <h1 class="encabezado__titulo">Usuarios</h1>
+        <p class="encabezado__subtitulo">@total @(total == 1 ? "usuario" : "usuarios") con acceso al sistema</p>
+    </div>
+    <a class="boton boton--auto" asp-controller="Usuario" asp-action="Crear">+ Nuevo usuario</a>
+</header>
+
+<div class="tabla-caja">
+    <table class="tabla">
+        <colgroup>
+            <col style="width:90px" />
+            <col />
+            <col style="width:180px" />
+        </colgroup>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="celda--id">@u.Id.ToString("D4")</td>
+                    <td class="celda--nombre">@u.NombreUsuario</td>
+                    <td>
+                        <span class="badge @(u.Rol == "Admin" ? "badge--disponible" : "badge--neutro")">@u.Rol</span>
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="3" class="tabla__vacia">Todavía no hay usuarios.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

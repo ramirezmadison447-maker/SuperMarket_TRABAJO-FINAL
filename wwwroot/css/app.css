@@ -395,3 +395,17 @@ a.menu__item--activo:hover {
     .reportes { flex-direction: column; }
     .panel--ancho, .panel--lateral { width: 100%; flex: none; }
 }
+
+/* ---- Panel del cajero (pastilla bajo el logo) y rol neutro en tablas ---- */
+.barra__panel {
+    align-self: flex-start;
+    display: inline-block;
+    margin: -6px 0 12px 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--verde-claro);
+    color: var(--verde-oscuro);
+    font-size: 11px;
+    font-weight: 600;
+}
+.badge--neutro { background: #eef2ef; color: var(--texto-suave); }

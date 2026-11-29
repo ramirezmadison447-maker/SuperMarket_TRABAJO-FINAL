@@ -1,0 +1,53 @@
+@{
+    Layout = "_LayoutApp";
+    ViewData["Title"] = "Nuevo usuario";
+
+    // El POST (Madison) envia:  nombreUsuario  y  clave   (el rol lo decide el servidor: siempre "Cajero").
+    // Si hay un problema, el controlador manda el mensaje en ViewBag.Error.
+    // Opcional: ViewBag.NombreUsuario = nombreUsuario;  para no perder lo que se escribio.
+    var error = ViewBag.Error as string;
+    var nombreIngresado = ViewBag.NombreUsuario as string;
+}
+
+<header class="encabezado">
+    <div>
+        <h1 class="encabezado__titulo">Nuevo usuario</h1>
+        <p class="encabezado__subtitulo">Crea un usuario Cajero para el panel de ventas</p>
+    </div>
+</header>
+
+<form class="formulario" method="post" asp-controller="Usuario" asp-action="Crear">
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="aviso aviso--error" role="alert">@error</div>
+    }
+
+    <div class="fila">
+        <div class="campo">
+            <label for="nombreUsuario">Nombre de usuario</label>
+            <input id="nombreUsuario" name="nombreUsuario" type="text" maxlength="50" required
+                   autocomplete="off" placeholder="Ej. maria.pena" value="@nombreIngresado" />
+        </div>
+        <div class="campo">
+            <label for="rol-fijo">Rol</label>
+            <input id="rol-fijo" type="text" value="Cajero" disabled />
+        </div>
+    </div>
+
+    <div class="fila">
+        <div class="campo">
+            <label for="clave">Contraseña</label>
+            <input id="clave" name="clave" type="password" minlength="6" required
+                   autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+    </div>
+
+    <div class="aviso">
+        La contraseña se guarda cifrada. El Cajero solo podrá entrar al panel de Ventas.
+    </div>
+
+    <div class="acciones">
+        <button type="submit" class="boton boton--auto">Crear usuario</button>
+        <a class="boton boton--auto boton--claro" asp-controller="Usuario" asp-action="Index">Cancelar</a>
+    </div>
+</form>

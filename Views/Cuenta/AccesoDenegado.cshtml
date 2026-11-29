@@ -1,0 +1,48 @@
+@{
+    // Pantalla completa propia (igual que el Login). Se muestra cuando alguien con sesion
+    // iniciada intenta entrar a una zona que su rol no permite (ej. un Cajero en /Articulos).
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso denegado · SuperMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+    <main class="login">
+        <section class="login__hero">
+            <div class="login__logo">
+                <span class="login__logo-icono"></span>
+                <span class="login__logo-nombre">SuperMarket</span>
+            </div>
+            <h1 class="login__titulo">Esta zona no está disponible para tu rol.</h1>
+            <p class="login__texto">Cada usuario ve solo las pantallas que le corresponden.</p>
+        </section>
+
+        <section class="login__formulario">
+            <div class="login__caja">
+                <div class="login__encabezado">
+                    <h2>Acceso denegado</h2>
+                    <p>Tu usuario no tiene permiso para abrir esta página.</p>
+                </div>
+
+                <div class="login__error" role="alert">
+                    Si crees que es un error, pídele al administrador que revise tu rol.
+                </div>
+
+                @* Salida segura: cerrar sesion es POST (igual que el boton del menu). *@
+                <form method="post" asp-controller="Cuenta" asp-action="Logout">
+                    <button type="submit" class="boton">Cerrar sesión</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

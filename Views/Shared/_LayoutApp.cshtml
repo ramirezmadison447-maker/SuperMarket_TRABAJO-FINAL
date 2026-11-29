@@ -4,9 +4,10 @@
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
     var accion = ViewContext.RouteData.Values["action"]?.ToString();
     var enCrear = controlador == "Articulos" && accion == "Crear";
+    var esAdmin = User.IsInRole("Admin");
     var nombre = User.Identity?.Name ?? "";
     var iniciales = nombre.Length >= 2 ? nombre.Substring(0, 2).ToUpper() : nombre.ToUpper();
-    var rol = User.IsInRole("Admin") ? "Administrador" : "Cajero";
+    var rol = esAdmin ? "Administrador" : "Cajero";
     var titulo = ViewData["Title"] as string ?? "SuperMarket";
 }
 <!DOCTYPE html>
@@ -27,22 +28,36 @@
             <span class="barra__marca"></span>
             <span class="barra__nombre">SuperMarket</span>
         </div>
+        @if (!esAdmin)
+        {
+            <span class="barra__panel">Panel del cajero</span>
+        }
 
         <nav class="barra__menu" aria-label="Principal">
-            <a class="menu__item @(controlador == "Articulos" && !enCrear ? "menu__item--activo" : "")"
-               asp-controller="Articulos" asp-action="Index">
-                <span class="menu__icono"></span>Inventario
-            </a>
-            <a class="menu__item @(enCrear ? "menu__item--activo" : "")"
-               asp-controller="Articulos" asp-action="Crear">
-                <span class="menu__icono"></span>Nuevo artículo
-            </a>
-            <a class="menu__item @(controlador == "Reportes" ? "menu__item--activo" : "")"
-               asp-controller="Reportes" asp-action="Index">
-                <span class="menu__icono"></span>Reportes
-            </a>
-            @* Esta pantalla todavia no existe: se muestra apagada, sin enlace. *@
-            <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Usuarios</span>
+            @if (esAdmin)
+            {
+                <a class="menu__item @(controlador == "Articulos" && !enCrear ? "menu__item--activo" : "")"
+                   asp-controller="Articulos" asp-action="Index">
+                    <span class="menu__icono"></span>Inventario
+                </a>
+                <a class="menu__item @(enCrear ? "menu__item--activo" : "")"
+                   asp-controller="Articulos" asp-action="Crear">
+                    <span class="menu__icono"></span>Nuevo artículo
+                </a>
+                <a class="menu__item @(controlador == "Reportes" ? "menu__item--activo" : "")"
+                   asp-controller="Reportes" asp-action="Index">
+                    <span class="menu__icono"></span>Reportes
+                </a>
+                <a class="menu__item @(controlador == "Usuario" ? "menu__item--activo" : "")"
+                   asp-controller="Usuario" asp-action="Index">
+                    <span class="menu__icono"></span>Usuarios
+                </a>
+            }
+            else
+            {
+                @* El Cajero solo ve "Ventas". Esa pantalla todavia no existe: se muestra apagada, sin enlace. *@
+                <span class="menu__item menu__item--pronto"><span class="menu__icono"></span>Ventas</span>
+            }
         </nav>
 
         <div class="barra__usuario">
