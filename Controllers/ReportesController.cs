@@ -21,9 +21,23 @@ namespace SuperMarket.Controllers
             _db = db;
         }
 
-        public IActionResult Index ()
+        public IActionResult Index (int? categoriaId, DateOnly? desde)
         {
-            var resultado = _db.Articulos
+
+            IQueryable<Articulo> consulta = _db.Articulos;
+
+            if(categoriaId != null)
+            {
+                consulta = consulta.Where(p => p.CategoriaId == categoriaId);
+            }
+
+            if(desde != null)
+            {
+                consulta = consulta.Where(p => p.FechaIngreso >= desde);
+            }
+
+
+            var resultado = consulta
                 .GroupBy(a => a.Categoria.Nombre)
                 .Select(g => new CategoriaTotal { Categoria  = g.Key, Total = g.Count()})
                 .OrderByDescending(x => x.Total)
@@ -31,7 +45,7 @@ namespace SuperMarket.Controllers
 
             ViewBag.PorCategoria = resultado;
 
-            var stockBajo = _db.Articulos
+            var stockBajo = consulta
                 .Where(e => e.Stock < ReglasInventario.StockBajo)
                 .Include(e => e.Categoria)
                 .OrderBy(e => e.Stock)
@@ -42,8 +56,9 @@ namespace SuperMarket.Controllers
             var categorias = _db.Categorias.OrderBy(c => c.Nombre).ToList();
 
             ViewBag.Categorias = categorias;
-
-            return View();
+            ViewBag.CategoriaId = categoriaId;
+            ViewBag.Desde = desde;
+             return View();
         }
     }
 
