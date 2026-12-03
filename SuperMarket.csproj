@@ -31,4 +31,11 @@
     <Compile Remove="analisis de requisitos\**" />
   </ItemGroup>
 
+  <!-- Igual para la carpeta con el enlace del video de YouTube -->
+  <ItemGroup>
+    <Content Remove="video_de_youtube\**" />
+    <None Remove="video_de_youtube\**" />
+    <Compile Remove="video_de_youtube\**" />
+  </ItemGroup>
+
 </Project>
